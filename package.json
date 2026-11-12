@@ -1,0 +1,49 @@
+{
+  "name": "n8n-nodes-myapi-suite",
+  "version": "0.2.0",
+  "description": "OpenAI-compatible LLM, image, and video nodes with batching, retry, and async polling for n8n.",
+  "license": "MIT",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "openai-compatible",
+    "llm",
+    "image-generation",
+    "video-generation"
+  ],
+  "engines": {
+    "node": ">=20.15"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/MyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/MyApiLlm/MyApiLlm.node.js",
+      "dist/nodes/MyApiImage/MyApiImage.node.js",
+      "dist/nodes/MyApiVideo/MyApiVideo.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=2.31.0 <3"
+  },
+  "dependencies": {
+    "form-data": "^4.0.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "n8n-workflow": "2.31.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0"
+  }
+}
