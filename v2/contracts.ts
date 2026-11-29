@@ -5,7 +5,7 @@ export type TaskStatus = 'submitted' | 'running' | 'completed' | 'failed' | 'tim
 export interface Media { url?: string; base64?: string; mimeType?: string; fileName?: string; binaryProperty?: string }
 export interface Result { contractVersion: 2; kind: Kind; success: boolean; status: TaskStatus; taskId: string | null; model: string; data: Record<string, unknown>; meta: Record<string, unknown>; error: Record<string, unknown> | null }
 export interface Config { kind: Kind; adapter: string; action: TaskAction; model: string; prompt: string; systemPrompt: string; operation: string; images: unknown; outputMode: string; options: IDataObject; advanced: IDataObject; policy: IDataObject; requestId: string; taskId: string; idempotencyKey: string }
-export interface Normalized { status?: string; taskId?: string; media: Media[]; text?: string; usage?: unknown; raw: unknown }
+export interface Normalized { status?: string; taskId?: string; media: Media[]; text?: string; usage?: unknown; errorMessage?: string; raw: unknown }
 export class TaskFault extends Error {
   constructor(public code: string, message: string, public taskId?: string, public cause?: unknown) { super(message); this.name = 'TaskFault'; }
 }

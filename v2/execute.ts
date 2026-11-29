@@ -11,7 +11,7 @@ function config(context: IExecuteFunctions, kind: Kind, index: number): Config {
   const get = (name: string, fallback: unknown = '') => context.getNodeParameter(name, index, fallback);
   const options = parseJsonObject(get('options', {}), '生成选项');
   const body: IDataObject = {};
-  const names = kind === 'llm' ? ['temperature', 'top_p', 'max_tokens'] : kind === 'image' ? ['size', 'aspect_ratio', 'n', 'seed', 'negative_prompt', 'response_format'] : ['duration', 'aspect_ratio', 'size', 'seed'];
+  const names = kind === 'llm' ? ['temperature', 'top_p', 'max_tokens'] : kind === 'image' ? ['size', 'aspect_ratio', 'n', 'seed', 'negative_prompt', 'response_format'] : ['duration', 'aspect_ratio', 'size', 'seed', 'generate_audio', 'video_mode'];
   for (const key of names) { const val = options[key]; if (val !== undefined && val !== '' && val !== null && !(key === 'seed' && Number(val) < 0)) body[key] = val; }
   const adapter = String(get('adapter', kind === 'llm' ? 'chat' : kind === 'image' ? 'images-compatible' : 'video-task'));
   if (kind === 'llm' && adapter === 'responses' && body.max_tokens !== undefined) { body.max_output_tokens = body.max_tokens; delete body.max_tokens; }

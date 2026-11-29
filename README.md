@@ -11,7 +11,7 @@
 ## 安装
 
 ```bash
-npm install n8n-nodes-myapi-suite-0.2.0.tgz
+npm install n8n-nodes-myapi-suite-0.2.1.tgz
 ```
 
 重启 n8n 后，新建 `MyAPI` Credential，填写 Base URL、API Key 和认证方式。
@@ -21,6 +21,14 @@ npm install n8n-nodes-myapi-suite-0.2.0.tgz
 - `MyAPI LLM`：Chat Completions、Responses、自定义 JSON。
 - `MyAPI Image`：文生图、图生图、多图、同步/异步自动兼容。
 - `MyAPI Video`：文生视频、图生视频、任务提交和轮询。
+
+## 知否网关视频
+
+在现有 `MyAPI Video` v2 中选择“知否网关 · 多图参考异步视频”。凭证 Base URL 填完整公开 API 基址（例如 `https://api.zhiai.art/api/v1`），模型从当前账号目录选择，不预设账号权限或渠道。
+
+此适配器使用 `video/generations` 提交、`ai/result/{taskId}` 查询，按输入顺序把全部参考图编码为 `content[]` 中的 `reference_image`，并映射比例、分辨率、时长与音频选项。生成模式需与目标模型能力一致；该参考图入口不承担首尾帧、视频或音频素材输入。上游 `process` 映射为运行中，成功结果为 `data.videos[]`；失败保留任务 ID 和脱敏原因。高级查询路径留空时使用所选协议默认值，已保存的显式覆盖仍然有效。
+
+网关包含多个来源时，应使用账号授权或网关明确支持的服务组限制来源。只选择模型别名不等于锁定某一个上游，不能据此声称没有走特定渠道。
 
 所有接口路径、模型名称和业务参数都保存在当前节点实例中。
 

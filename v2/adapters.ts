@@ -1,8 +1,9 @@
 import type { Config, Kind, Media, Normalized } from './contracts';
 import { getAllAtPath, getPath, parseJsonObject, splitCsv } from '../core/utils';
 import { extractImages, extractTaskId } from '../nodes/MyApiImage/response';
+import { gatewayVideoBody, normalizeGatewayVideo } from './gatewayVideo';
 
-export interface Adapter { id: string; kind: Kind; label: string; async: boolean; path: (c: Config) => string; body: (c: Config, images: string[]) => Record<string, unknown>; normalize: (raw: unknown, c: Config) => Normalized }
+export interface Adapter { id: string; kind: Kind; label: string; async: boolean; pollPath?: string; path: (c: Config) => string; body: (c: Config, images: string[]) => Record<string, unknown>; normalize: (raw: unknown, c: Config) => Normalized }
 const imagePaths = 'data[],images[],output[],data.data[],data.images[],data.output[]';
 const videoPaths = 'data.url,url,video_url,videoUrl,data.video_url,data.videoUrl,data[].url,videos[].url';
 function first(raw: unknown, paths: string): unknown {
@@ -50,6 +51,7 @@ const registry: Adapter[] = [
   { id: 'responses', kind: 'llm', label: 'OpenAI Responses', async: false, path: () => '/v1/responses', body: (c, images) => ({ ...extra(c), ...c.options, model: c.model, ...(c.systemPrompt ? { instructions: c.systemPrompt } : {}), input: images.length ? [{ role: 'user', content: [{ type: 'input_text', text: c.prompt }, ...images.map(url => ({ type: 'input_image', image_url: url }))] }] : c.prompt }), normalize: llm },
   ...(['images-compatible', 'images-sync'] as const).map(id => ({ id, kind: 'image' as const, label: id === 'images-sync' ? 'OpenAI Images · 同步' : 'Images · 同步 / 异步兼容', async: id !== 'images-sync', path: (c: Config) => c.operation === 'edit' ? '/v1/images/edits' : '/v1/images/generations', body: imageBody, normalize: common })),
   { id: 'video-task', kind: 'video', label: '视频异步任务 · 可配置协议', async: true, path: () => '/v1/videos/generations', body: (c, images) => ({ ...extra(c), ...c.options, model: c.model, prompt: c.prompt, ...(images.length ? { [String(c.advanced.imagesField || 'image')]: images[0] } : {}) }), normalize: common },
+  { id: 'zhifou-video', kind: 'video', label: '知否网关 · 多图参考异步视频', async: true, path: () => '/v1/video/generations', pollPath: '/v1/ai/result/{taskId}', body: gatewayVideoBody, normalize: normalizeGatewayVideo },
   ...(['llm', 'image', 'video'] as Kind[]).map(kind => ({ id: `custom-${kind}`, kind, label: '自定义 HTTP JSON · 高级', async: kind !== 'llm', path: () => '', body: kind === 'llm' ? (c: Config) => ({ ...extra(c), ...c.options, model: c.model, prompt: c.prompt }) : imageBody, normalize: kind === 'llm' ? llm : common })),
 ];
 export function adaptersFor(kind: Kind) { return registry.filter(a => a.kind === kind); }

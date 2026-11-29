@@ -27,6 +27,10 @@ export function createV2Node(kind: Kind): INodeType {
   const options: INodeProperties[] = kind === 'llm' ? [
     num('temperature', 'Temperature', 0.7, 0, 2), num('top_p', 'Top P', 1, 0, 1), num('max_tokens', '最大输出 Tokens', 2048, 1, 1000000), choice('outputFormat', '输出格式', [['文本', 'text'], ['JSON 对象', 'json']], 'text'),
   ] : [str('aspect_ratio', '画面比例', kind === 'image' ? '3:4' : '9:16'), str('size', '输出尺寸', kind === 'image' ? '1K' : '720p'), num('seed', '随机种子 · -1 为不传', -1, -1, 2147483647), ...(kind === 'image' ? [num('n', '图片数量', 1, 1, 10), str('negative_prompt', '反向提示词'), choice('response_format', '上游返回格式', [['URL', 'url'], ['Base64 JSON', 'b64_json']], 'url')] : [num('duration', '视频时长 / 秒', 5, 1, 120)])];
+  if (kind === 'video') options.push(
+    { displayName: '生成音频 · 需模型支持', name: 'generate_audio', type: 'boolean', default: true },
+    choice('video_mode', '视频生成模式 · 需模型支持', [['全能参考', 'omni_reference'], ['图片参考', 'image_reference'], ['文生视频', 'text_to_video']], 'omni_reference'),
+  );
   properties.push({ displayName: '生成选项', name: 'options', type: 'collection', placeholder: '添加生成选项', default: {}, options, ...generating });
   if (kind === 'image') properties.push(choice('outputMode', '输出媒体格式', [['URL', 'url'], ['Binary', 'binary'], ['URL + Binary', 'both']], 'url'));
   properties.push(str('requestId', '请求标识', '={{$execution.id + ":" + $itemIndex}}', { description: '用于排查本次调用；不等同于供应商任务 ID' }));
@@ -38,7 +42,7 @@ export function createV2Node(kind: Kind): INodeType {
     str('idempotencyHeader', '供应商幂等 Header 名', '', { description: '仅在供应商明确支持幂等时配置，例如 Idempotency-Key' }),
   ];
   if (kind === 'llm') advanced.push({ displayName: 'Messages JSON · Chat 协议', name: 'messagesJson', type: 'json', default: '', description: '显式消息数组会替换系统和用户提示词；仅用于 Chat 协议' });
-  else advanced.push(str('pollPath', '任务查询路径', `/v1/${kind === 'image' ? 'images' : 'videos'}/tasks/{taskId}`), choice('pollMethod', '查询方式', [['GET', 'GET'], ['POST', 'POST']], 'GET'), { displayName: '查询请求 JSON', name: 'pollBody', type: 'json', default: '{"id":"{taskId}"}' }, str('taskIdPaths', '任务 ID 字段路径', 'task_id,taskId,id,data.task_id,data.taskId,data.id'), str('statusPath', '状态字段路径', 'status,data.status'), str('successStatuses', '成功状态', 'success,succeeded,completed'), str('pendingStatuses', '等待状态', 'submitted,pending,queued,running,processing,in_progress,not_start'), str('failureStatuses', '失败状态', 'failed,failure,error,cancelled,canceled,rejected'), str('imagesField', '参考图请求字段', kind === 'image' ? 'images' : 'image'));
+  else advanced.push(str('pollPath', '任务查询路径', '', { description: '留空使用所选适配器默认查询路径；显式填写时优先使用当前值。' }), choice('pollMethod', '查询方式', [['GET', 'GET'], ['POST', 'POST']], 'GET'), { displayName: '查询请求 JSON', name: 'pollBody', type: 'json', default: '{"id":"{taskId}"}' }, str('taskIdPaths', '任务 ID 字段路径', 'task_id,taskId,id,data.task_id,data.taskId,data.id'), str('statusPath', '状态字段路径', 'status,data.status'), str('successStatuses', '成功状态', 'success,succeeded,completed'), str('pendingStatuses', '等待状态', 'submitted,pending,queued,running,processing,process,in_progress,not_start'), str('failureStatuses', '失败状态', 'failed,failure,error,cancelled,canceled,rejected'), str('imagesField', '参考图请求字段', kind === 'image' ? 'images' : 'image'));
   if (kind === 'image') advanced.push(choice('requestFormat', '编辑请求格式', [['Multipart Form Data', 'multipart'], ['JSON 图片数组', 'json']], 'multipart'), str('multipartImageField', 'Multipart 图片字段', 'image'));
   properties.push({ displayName: '高级 · 协议参数与字段映射', name: 'advanced', type: 'collection', placeholder: '添加协议配置', default: {}, options: advanced });
   properties.push({ displayName: '运行设置', name: 'execution', type: 'collection', placeholder: '添加运行设置', default: {}, options: [

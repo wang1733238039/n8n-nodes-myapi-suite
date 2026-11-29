@@ -13,9 +13,9 @@ const states = (value: unknown, fallback: string) => splitCsv(value || fallback)
 function state(result: Normalized, c: Config, strict = true): TaskOutcome['state'] {
   const s = result.status;
   const failed = states(c.advanced.failureStatuses, 'failed,failure,error,canceled,cancelled,rejected');
-  const pending = states(c.advanced.pendingStatuses, 'submitted,not_start,in_progress,pending,running,processing,queued');
+  const pending = states(c.advanced.pendingStatuses, 'submitted,not_start,in_progress,pending,running,processing,process,queued');
   const completed = states(c.advanced.successStatuses, 'success,succeeded,completed');
-  if (s && failed.includes(s)) throw new TaskFault('UPSTREAM_FAILED', `上游任务失败：${s}`, result.taskId);
+  if (s && failed.includes(s)) throw new TaskFault('UPSTREAM_FAILED', `上游任务失败：${s}${result.errorMessage ? ` · ${result.errorMessage}` : ''}`, result.taskId);
   if (s && pending.includes(s)) return s === 'submitted' || s === 'queued' || s === 'pending' || s === 'not_start' ? 'submitted' : 'running';
   if (s && !completed.includes(s) && strict) throw new TaskFault('UNKNOWN_STATUS', `无法识别的上游任务状态：${s}`, result.taskId);
   if (result.media.length || (c.kind === 'llm' && result.text)) return 'completed';
@@ -44,7 +44,7 @@ export async function executeTask(c: Config, credentials: ICredentialDataDecrypt
   let queryAttempts = 0;
   const query = async (taskId: string, remainingMs = timeout): Promise<Normalized> => {
     const encoded = encodeURIComponent(taskId);
-    const template = String(c.advanced.pollPath || `/v1/${c.kind === 'image' ? 'images' : 'videos'}/tasks/{taskId}`);
+    const template = String(c.advanced.pollPath || adapter.pollPath || `/v1/${c.kind === 'image' ? 'images' : 'videos'}/tasks/{taskId}`);
     const method = String(c.advanced.pollMethod || 'GET');
     const options: IHttpRequestOptions = { url: apiUrl(base, template.replaceAll('{taskId}', encoded)), method: method as 'GET' | 'POST', headers: merged, json: true, disableFollowRedirect: true, timeout: Math.min(timeout, remainingMs) };
     if (method === 'POST') {

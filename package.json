@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-myapi-suite",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "OpenAI-compatible LLM, image, and video nodes with batching, retry, and async polling for n8n.",
   "license": "MIT",
   "keywords": [
